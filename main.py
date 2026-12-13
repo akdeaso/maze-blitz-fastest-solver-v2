@@ -208,7 +208,10 @@ def solve_maze(grid, rows, cols):
 
         # --- corridor trigger, checked after layers 16 and 32 ---
         if dist_a == 16 or dist_a == 32:
-            if size > 2000 and front_a.bit_count() + front_b.bit_count() <= 8:
+            # Short-circuit: when side A's frontier alone already exceeds
+            # 8 cells (the common open-maze case), skip counting side B's
+            # frontier bit_count entirely.
+            if size > 2000 and (fa := front_a.bit_count()) <= 8 and fa + front_b.bit_count() <= 8:
                 if rows * cols >= 10000:
                     # Large maze: per-cell search is bounded and safe, so
                     # skip the junction test entirely.
